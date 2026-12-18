@@ -1,8 +1,8 @@
 # ---- Stage 1: Build Nuxt App (不变) ----
-FROM m.daocloud.io/docker.io/library/node:22 AS build-stage
+FROM m.daocloud.io/docker.io/library/node:26 AS build-stage
 
 WORKDIR /app
-RUN corepack enable
+RUN npm install -g corepack && corepack enable
 
 COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm-store,target=/root/.pnpm-store \
@@ -12,7 +12,7 @@ COPY . .
 RUN pnpm build
 
 # ---- Stage 2: Final Production Image (纯 Node.js) ----
-FROM m.daocloud.io/docker.io/library/node:22-slim AS production-stage
+FROM m.daocloud.io/docker.io/library/node:26-slim AS production-stage
 
 WORKDIR /app
 
